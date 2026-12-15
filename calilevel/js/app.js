@@ -9,8 +9,8 @@ const dif=c=>Math.max(1,Math.min(5,Math.round(c.ex.reduce((a,e)=>a+(e[1]==="rep"
 const est=n=>"★".repeat(n)+"☆".repeat(5-n);
 const rank=l=>RANKS.filter(r=>l>=r[0]).pop()[1];
 const need=l=>250+25*l;
-const novo=()=>({v:1,nome:"Caçador",level:1,xp:0,streak:0,best:0,total:0,last:"",rest:"",concl:"",pend:false,inten:1,plan:{id:"jinwoo"},done:{},doneDate:"",stats:{FOR:0,VIT:0,AGI:0,CORE:0},hist:{},chars:{},som:true,amigos:[]});
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return Object.assign(novo(),s)}catch(e){}return novo()}
+const novo=()=>({v:1,nome:"Caçador",level:1,xp:0,streak:0,best:0,total:0,last:"",rest:"",concl:"",pend:false,inten:1,plan:{id:"jinwoo"},done:{},doneDate:"",stats:{FOR:0,VIT:0,AGI:0,CORE:0},hist:{},chars:{},customNames:[],som:true,amigos:[]});
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){const x=Object.assign(novo(),s);if(!Array.isArray(x.customNames))x.customNames=[];return x}}catch(e){}return novo()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 let S=load(),conf=false,tt,inst=null;
 function T(m){const t=document.getElementById("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500)}
@@ -28,8 +28,16 @@ function concluir(){const p=planoAtual();if(S.concl===ymd()||!p.ex.every((e,i)=>
 function descansar(){const h=ymd();if(S.concl===h||dias(S.rest||"2000-01-01",h)<7)return;S.rest=S.last=h;save();R()}
 function penal(f){S.pend=false;if(f){ganhaXp(25);if(!document.getElementById("toast").textContent.startsWith("Nível"))T("Penalidade cumprida. +25 XP")}save();R()}
 function escolher(id){S.plan={id};S.done={};save();location.hash="#quest";R()}
-function criar(){const n=document.getElementById("cn").value.trim().slice(0,40),a=document.getElementById("ca").value.trim().slice(0,40)||"Anime favorito",f=document.getElementById("cf").value;
- if(!n||!FOCO[f]){T("Digite o nome do personagem.");return}S.plan={id:"custom",nome:n,anime:a,foco:f};S.done={};save();location.hash="#quest";R()}
+const chaveNome=n=>String(n).normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().replace(/\s+/g," ").toLocaleLowerCase("pt-BR");
+function nomeDisponivel(n,atual="") {const k=chaveNome(n),ka=chaveNome(atual);if(!k)return false;if(CH.some(c=>chaveNome(c.nome)===k))return false;if(S.plan&&S.plan.id==="custom"&&chaveNome(S.plan.nome)!==ka&&chaveNome(S.plan.nome)===k)return false;const cadastrados=(S.customNames||[]).concat(Object.keys(S.chars||{}).filter(x=>x.slice(0,2)==="c:").map(x=>x.slice(2)));return !cadastrados.some(x=>chaveNome(x)!==ka&&chaveNome(x)===k)}
+function criar(){const n=document.getElementById("cn").value.trim().replace(/\s+/g," ").slice(0,40),a=document.getElementById("ca").value.trim().slice(0,40)||"Anime favorito",f=document.getElementById("cf").value;
+ if(!n||!FOCO[f]){T("Digite o nome do personagem.");return}if(!nomeDisponivel(n)){T("Já existe um personagem com esse nome. Escolha outro.");return}S.customNames=S.customNames||[];S.customNames.push(n);S.plan={id:"custom",nome:n,anime:a,foco:f};S.done={};save();location.hash="#quest";R()}
+let editandoNome=false;
+function editarNome(){editandoNome=true;R()}
+function cancelarEditarNome(){editandoNome=false;R()}
+function salvarNome(){const e=document.getElementById("ecn"),ant=S.plan.nome,n=e.value.trim().replace(/\s+/g," ").slice(0,40);if(!n){T("Digite um nome.");return}if(!nomeDisponivel(n,ant)){T("Já existe um personagem com esse nome. Escolha outro.");return}
+ S.customNames=(S.customNames||[]).filter(x=>chaveNome(x)!==chaveNome(ant));if(!S.customNames.some(x=>chaveNome(x)===chaveNome(n)))S.customNames.push(n);
+ const antiga="c:"+ant,nova="c:"+n;if(S.chars&&S.chars[antiga]){S.chars[nova]=1;delete S.chars[antiga]}S.plan.nome=n;editandoNome=false;save();R();T("Nome atualizado.")}
 function nome(v){S.nome=v.trim().slice(0,20)||"Caçador";save()}
 function inten(x){S.inten=x;save();R()}
 function instalar(){if(!inst)return;inst.prompt();inst=null;R()}
@@ -112,6 +120,7 @@ function vQuest(){
 
 function vPerso(){
  let o=regHtml()+`<div class="painel"><label for="bq">Buscar personagem ou anime</label><input id="bq" value="${esc(Q)}" oninput="busca(this.value)" placeholder="Ex.: Naruto"></div><div class="grade">`;
+ if(S.plan.id==="custom")o+=`<div class="painel ativo"><h2 class="mono">Personagem personalizado</h2>${editandoNome?`<label for="ecn">Editar nome</label><input id="ecn" maxlength="40" value="${esc(S.plan.nome)}"><div class="acoes"><button class="b" onclick="salvarNome()">Salvar nome</button><button class="b sec" onclick="cancelarEditarNome()">Cancelar</button></div>`:`<p>Nome atual: <b>${esc(S.plan.nome)}</b></p><button class="b sec" onclick="editarNome()">Editar nome</button>`}</div>`;
  CH.filter(c=>(c.nome+" "+c.anime).toLowerCase().includes(Q.toLowerCase())).forEach(c=>{const at=S.plan.id===c.id;o+=`<div class="painel${at?" ativo":""}"><h3>${esc(c.nome)}</h3><p class="mudo mono micro">${esc(c.anime)} · <span class="aviso-txt">${est(dif(c))}</span></p><p class="peq mt6">${esc(c.frase)}</p><ul>${c.ex.map(e=>`<li>${rot(e)}</li>`).join("")}</ul><button class="b${at?" sec":""}" ${at?"disabled":""} onclick="escolher('${c.id}')">${at?"Treino ativo":"Treinar como "+esc(c.nome.split(" ")[0])}</button></div>`});
  return o+`</div><div class="painel mt14"><h2 class="mono">Qualquer personagem, de qualquer anime</h2><p class="mudo peq">O app não conhece todos os personagens: você escolhe o nome e o foco do treino, e ele monta a missão.</p><label for="cn">Personagem</label><input id="cn" maxlength="40" placeholder="Ex.: Killua Zoldyck"><label for="ca">Anime</label><input id="ca" maxlength="40" placeholder="Ex.: Hunter x Hunter"><label for="cf">Foco do treino</label><select id="cf">${Object.keys(FOCO).map(k=>`<option value="${k}">${FOCO[k].nome}</option>`).join("")}</select><div class="acoes"><button class="b" onclick="criar()">Criar treino</button></div></div><small class="nota">Projeto de fã, sem vínculo com os criadores das obras. Os treinos são inspirados nos personagens, não oficiais.</small>`}
 
@@ -124,7 +133,7 @@ function vPerfil(){
 
 function R(){
  let v=(location.hash||"#quest").slice(1);if(!["quest","personagens","amigos","ferramentas","perfil"].includes(v))v="quest";
- if(v!=="perfil")conf=false;
+ if(v!=="perfil")conf=false;if(v!=="personagens")editandoNome=false;
  document.getElementById("app").innerHTML=v==="quest"?vQuest():v==="personagens"?vPerso():v==="amigos"?vAmigos():v==="ferramentas"?vTools():vPerfil();
  document.querySelectorAll("#nav button").forEach(b=>b.getAttribute("data-v")===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
 }
