@@ -1,7 +1,7 @@
 // Service worker: guarda o app no aparelho para abrir sem internet.
 // Um arquivo que falte no servidor não impede os outros de serem guardados.
 // Ao mudar qualquer arquivo do app, aumente o número de CACHE para os usuários receberem a versão nova.
-const CACHE = "calilevel-v5";
+const CACHE = "calilevel-v6";
 const ARQUIVOS = ["./", "index.html", "css/estilo.css", "js/dados.js", "js/app.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
