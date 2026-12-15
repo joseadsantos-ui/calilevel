@@ -1,0 +1,505 @@
+/* CALILEVEL — folha de estilos. As cores vêm das variáveis de :root. */
+
+/* === Tema: variáveis de cor (claro, escuro automático e escuro forçado) === */
+:root {
+  --bg:#EEF3FB;
+  --painel:#FFF;
+  --borda:#C9D6EA;
+  --txt:#0E1A2B;
+  --mudo:#51627C;
+  --acc:#1677FF;
+  --acc2:#0079A0;
+  --ok:#0E9F6E;
+  --warn:#B36B00;
+  --glow:rgba(22,119,255,.12);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+
+@media (prefers-color-scheme:dark) {
+  :root:not([data-theme="light"]) {
+    --bg:#070B14;
+    --painel:#0F1726;
+    --borda:#1E3050;
+    --txt:#E6EEFB;
+    --mudo:#8FA3C2;
+    --acc:#3D8BFF;
+    --acc2:#00D9FF;
+    --ok:#2BD99F;
+    --warn:#FFB020;
+    --glow:rgba(0,217,255,.16);
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg:#070B14;
+  --painel:#0F1726;
+  --borda:#1E3050;
+  --txt:#E6EEFB;
+  --mudo:#8FA3C2;
+  --acc:#3D8BFF;
+  --acc2:#00D9FF;
+  --ok:#2BD99F;
+  --warn:#FFB020;
+  --glow:rgba(0,217,255,.16);
+}
+
+/* === Base === */
+html {
+  scroll-padding-top:env(safe-area-inset-top,0px);
+  height:100%;
+}
+
+* {
+  box-sizing:border-box;
+  margin:0;
+}
+
+body {
+  background:var(--bg);
+  color:var(--txt);
+  font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;
+  line-height:1.5;
+  min-height:100%;
+  padding-bottom:96px;
+}
+
+main {
+  max-width:720px;
+  margin:0 auto;
+  padding:18px 16px;
+}
+
+/* === Utilitários e tipografia === */
+.mono {
+  font-family:ui-monospace,Consolas,monospace;
+  letter-spacing:.08em;
+}
+
+.mudo {
+  color:var(--mudo);
+}
+
+.top {
+  text-align:center;
+  padding:6px 0 16px;
+}
+
+.top b {
+  color:var(--acc2);
+  font-size:1.5rem;
+  letter-spacing:.3em;
+  padding-left:.3em;
+}
+
+.top p {
+  font-size:.8rem;
+}
+
+/* === Painéis e listas === */
+.painel {
+  background:var(--painel);
+  border:1px solid var(--borda);
+  border-radius:16px;
+  padding:18px;
+  margin-bottom:14px;
+  box-shadow:0 0 28px var(--glow);
+}
+
+.painel h2 {
+  font-size:.78rem;
+  color:var(--acc2);
+  margin-bottom:10px;
+  text-transform:uppercase;
+}
+
+.aviso {
+  border-color:var(--warn);
+}
+
+.aviso h2 {
+  color:var(--warn);
+}
+
+.lin {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:10px 0;
+  border-bottom:1px solid var(--borda);
+}
+
+.lin:last-child {
+  border:0;
+}
+
+.lin span {
+  flex:1;
+}
+
+.lin.ok span {
+  color:var(--mudo);
+  text-decoration:line-through;
+}
+
+/* === Botões e controles === */
+.chk {
+  width:42px;
+  height:42px;
+  border-radius:12px;
+  border:2px solid var(--borda);
+  background:transparent;
+  color:#fff;
+  font-size:1.2rem;
+  cursor:pointer;
+  flex:none;
+}
+
+.chk.on {
+  background:var(--ok);
+  border-color:var(--ok);
+}
+
+.b {
+  padding:12px 18px;
+  min-height:44px;
+  border:0;
+  border-radius:12px;
+  font-weight:700;
+  font-size:.95rem;
+  cursor:pointer;
+  background:linear-gradient(90deg,var(--acc2),var(--acc));
+  color:#021018;
+}
+
+.b.sec {
+  background:transparent;
+  border:1px solid var(--borda);
+  color:var(--txt);
+}
+
+.b:disabled {
+  opacity:.5;
+  cursor:default;
+}
+
+.acoes {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+
+/* === Cartões de personagem === */
+.grade {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:14px;
+}
+
+.grade .painel {
+  margin:0;
+  display:flex;
+  flex-direction:column;
+}
+
+.grade h3 {
+  font-size:1.05rem;
+}
+
+.grade ul {
+  padding-left:18px;
+  margin:8px 0;
+  color:var(--mudo);
+  font-size:.9rem;
+  flex:1;
+}
+
+.ativo {
+  border-color:var(--ok);
+}
+
+.rank {
+  font-size:3rem;
+  font-weight:800;
+  color:var(--acc2);
+  line-height:1;
+}
+
+.stat {
+  display:grid;
+  grid-template-columns:48px 1fr 64px;
+  gap:10px;
+  align-items:center;
+  margin:8px 0;
+  font-size:.85rem;
+}
+
+/* === Formulários === */
+input,select {
+  width:100%;
+  padding:12px;
+  border-radius:12px;
+  border:1px solid var(--borda);
+  background:var(--bg);
+  color:var(--txt);
+  font-size:1rem;
+  margin:6px 0;
+}
+
+label {
+  font-size:.8rem;
+  color:var(--mudo);
+}
+
+/* === Navegação e avisos === */
+nav {
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:0;
+  display:flex;
+  gap:6px;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+  background:var(--painel);
+  border-top:1px solid var(--borda);
+}
+
+nav button {
+  flex:1;
+  padding:10px 2px;
+  font-size:.74rem;
+  min-height:48px;
+  border:0;
+  border-radius:12px;
+  background:transparent;
+  color:var(--mudo);
+  font-weight:700;
+  cursor:pointer;
+}
+
+nav button[aria-current="page"] {
+  background:var(--glow);
+  color:var(--acc2);
+}
+
+#toast {
+  position:fixed;
+  left:50%;
+  top:calc(14px + env(safe-area-inset-top,0px));
+  transform:translateX(-50%);
+  background:var(--painel);
+  border:1px solid var(--acc2);
+  color:var(--txt);
+  padding:12px 18px;
+  border-radius:12px;
+  z-index:9;
+  max-width:90%;
+  text-align:center;
+}
+
+small.nota {
+  display:block;
+  color:var(--mudo);
+  font-size:.78rem;
+  margin-top:10px;
+}
+
+/* === Treino guiado, calendário e extras === */
+.ov {
+  position:fixed;
+  inset:0;
+  background:var(--bg);
+  z-index:8;
+  overflow:auto;
+  padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(18px + env(safe-area-inset-bottom,0px));
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+.ov .in {
+  max-width:520px;
+  width:100%;
+  text-align:center;
+}
+
+.big {
+  font-size:4.4rem;
+  font-weight:800;
+  color:var(--acc2);
+  line-height:1.1;
+  margin:12px 0;
+}
+
+.cal {
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:6px;
+}
+
+.cal i {
+  aspect-ratio:1;
+  border-radius:8px;
+  background:var(--bg);
+  border:1px solid var(--borda);
+}
+
+.cal i.on {
+  background:var(--ok);
+  border-color:var(--ok);
+}
+
+.cal i.hoje {
+  outline:2px solid var(--acc2);
+}
+
+textarea {
+  width:100%;
+  min-height:80px;
+  padding:10px;
+  border-radius:12px;
+  border:1px solid var(--borda);
+  background:var(--bg);
+  color:var(--txt);
+  font:12px ui-monospace,monospace;
+  margin:6px 0;
+}
+
+.mini {
+  padding:8px 12px;
+  min-height:40px;
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .painel {
+    animation:ent .25s ease;
+  }
+  @keyframes ent {
+    from {
+      opacity:.2;
+      transform:translateY(6px);
+    }
+  }
+}
+
+:focus-visible {
+  outline:2px solid var(--acc2);
+  outline-offset:2px;
+}
+
+/* === Utilitários (substituem estilos soltos no HTML e no JS) === */
+[hidden] {
+  display:none!important;
+}
+
+.cresce {
+  flex:1;
+}
+
+.centro {
+  justify-content:center;
+}
+
+.ctr {
+  text-align:center;
+}
+
+.peq {
+  font-size:.9rem;
+}
+
+.menor {
+  font-size:.85rem;
+}
+
+.micro {
+  font-size:.75rem;
+}
+
+.mt6 {
+  margin-top:6px;
+}
+
+.mt8 {
+  margin-top:8px;
+}
+
+.mt12 {
+  margin-top:12px;
+}
+
+.mt14 {
+  margin-top:14px;
+}
+
+.linha {
+  display:flex;
+  gap:10px;
+}
+
+.status {
+  display:flex;
+  gap:18px;
+  align-items:center;
+}
+
+.bloco {
+  display:block;
+}
+
+.grande {
+  min-height:64px;
+  font-size:1.3rem;
+}
+
+.dica {
+  text-align:left;
+  margin-top:18px;
+}
+
+.pos {
+  width:30px;
+}
+
+.aviso-txt {
+  color:var(--warn);
+}
+
+.ok-txt {
+  color:var(--ok);
+}
+
+.eu {
+  color:var(--acc2);
+}
+
+progress.barra {
+  display:block;
+  width:100%;
+  height:10px;
+  margin:6px 0;
+  border:1px solid var(--borda);
+  border-radius:6px;
+  background:var(--bg);
+  overflow:hidden;
+  appearance:none;
+  -webkit-appearance:none;
+}
+
+progress.barra::-webkit-progress-bar {
+  background:var(--bg);
+}
+
+progress.barra::-webkit-progress-value {
+  background:linear-gradient(90deg,var(--acc2),var(--acc));
+}
+
+progress.barra::-moz-progress-bar {
+  background:linear-gradient(90deg,var(--acc2),var(--acc));
+}
+
+.stat .barra {
+  margin:0;
+}

@@ -1,0 +1,8 @@
+{
+  "name": "calilevel",
+  "version": "5.0.0",
+  "private": true,
+  "description": "Aplicativo de treino calistênico em níveis (PWA)",
+  "scripts": { "test": "node tests/app.test.js", "unico": "node tools/gerar-unico.js" },
+  "devDependencies": { "jsdom": "^31.0.1" }
+}
