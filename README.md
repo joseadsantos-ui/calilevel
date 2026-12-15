@@ -1,5 +1,7 @@
 # CALILEVEL — treino calistênico em níveis
 
+**[Abrir o aplicativo CALILEVEL](https://joseadsantos-ui.github.io/calilevel/)**
+
 Aplicativo de calistenia com missão diária, XP, rank (E a S) e treinos inspirados em 16 personagens de anime, mais um criador para qualquer personagem. Funciona no celular e no computador, instala como aplicativo (PWA) e abre sem internet depois da primeira visita.
 
 Projeto de fã, sem vínculo com os criadores das obras. Os treinos são inspirados nos personagens e não são oficiais.
