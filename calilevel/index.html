@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#070B14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CALILEVEL">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<title>CALILEVEL — Treino calistênico em níveis</title>
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<main>
+  <div class="top"><b class="mono">CALILEVEL</b><p class="mudo mono">Treine. Suba de nível. Desperte.</p></div>
+  <noscript><p>O CALILEVEL precisa de JavaScript ativado para funcionar.</p></noscript>
+  <div id="app">
+    <p>Carregando o CALILEVEL…</p>
+    <p>Se esta mensagem não sumir, as pastas <b>css</b> e <b>js</b> não foram enviadas ao GitHub. Envie o conteúdo completo do projeto, com o <b>index.html</b> na raiz.</p>
+  </div>
+</main>
+<div id="ov" class="ov" hidden role="dialog" aria-modal="true" aria-label="Treino guiado"></div>
+<div id="toast" role="status" hidden></div>
+<nav id="nav">
+  <button data-v="quest">Missão</button><button data-v="personagens">Treinos</button><button data-v="amigos">Amigos</button><button data-v="ferramentas">Ferramentas</button><button data-v="perfil">Status</button>
+</nav>
+<script src="js/dados.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

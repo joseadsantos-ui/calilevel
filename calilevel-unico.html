@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070B14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CALILEVEL">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>CALILEVEL — Treino calistênico em níveis</title>
+<style>
+/* CALILEVEL — folha de estilos. As cores vêm das variáveis de :root. */
+
+/* === Tema: variáveis de cor (claro, escuro automático e escuro forçado) === */
+:root {
+  --bg:#EEF3FB;
+  --painel:#FFF;
+  --borda:#C9D6EA;
+  --txt:#0E1A2B;
+  --mudo:#51627C;
+  --acc:#1677FF;
+  --acc2:#0079A0;
+  --ok:#0E9F6E;
+  --warn:#B36B00;
+  --glow:rgba(22,119,255,.12);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+
+@media (prefers-color-scheme:dark) {
+  :root:not([data-theme="light"]) {
+    --bg:#070B14;
+    --painel:#0F1726;
+    --borda:#1E3050;
+    --txt:#E6EEFB;
+    --mudo:#8FA3C2;
+    --acc:#3D8BFF;
+    --acc2:#00D9FF;
+    --ok:#2BD99F;
+    --warn:#FFB020;
+    --glow:rgba(0,217,255,.16);
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg:#070B14;
+  --painel:#0F1726;
+  --borda:#1E3050;
+  --txt:#E6EEFB;
+  --mudo:#8FA3C2;
+  --acc:#3D8BFF;
+  --acc2:#00D9FF;
+  --ok:#2BD99F;
+  --warn:#FFB020;
+  --glow:rgba(0,217,255,.16);
+}
+
+/* === Base === */
+html {
+  scroll-padding-top:env(safe-area-inset-top,0px);
+  height:100%;
+}
+
+* {
+  box-sizing:border-box;
+  margin:0;
+}
+
+body {
+  background:var(--bg);
+  color:var(--txt);
+  font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;
+  line-height:1.5;
+  min-height:100%;
+  padding-bottom:96px;
+}
+
+main {
+  max-width:720px;
+  margin:0 auto;
+  padding:18px 16px;
+}
+
+/* === Utilitários e tipografia === */
+.mono {
+  font-family:ui-monospace,Consolas,monospace;
+  letter-spacing:.08em;
+}
+
+.mudo {
+  color:var(--mudo);
+}
+
+.top {
+  text-align:center;
+  padding:6px 0 16px;
+}
+
+.top b {
+  color:var(--acc2);
+  font-size:1.5rem;
+  letter-spacing:.3em;
+  padding-left:.3em;
+}
+
+.top p {
+  font-size:.8rem;
+}
+
+/* === Painéis e listas === */
+.painel {
+  background:var(--painel);
+  border:1px solid var(--borda);
+  border-radius:16px;
+  padding:18px;
+  margin-bottom:14px;
+  box-shadow:0 0 28px var(--glow);
+}
+
+.painel h2 {
+  font-size:.78rem;
+  color:var(--acc2);
+  margin-bottom:10px;
+  text-transform:uppercase;
+}
+
+.aviso {
+  border-color:var(--warn);
+}
+
+.aviso h2 {
+  color:var(--warn);
+}
+
+.lin {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:10px 0;
+  border-bottom:1px solid var(--borda);
+}
+
+.lin:last-child {
+  border:0;
+}
+
+.lin span {
+  flex:1;
+}
+
+.lin.ok span {
+  color:var(--mudo);
+  text-decoration:line-through;
+}
+
+/* === Botões e controles === */
+.chk {
+  width:42px;
+  height:42px;
+  border-radius:12px;
+  border:2px solid var(--borda);
+  background:transparent;
+  color:#fff;
+  font-size:1.2rem;
+  cursor:pointer;
+  flex:none;
+}
+
+.chk.on {
+  background:var(--ok);
+  border-color:var(--ok);
+}
+
+.b {
+  padding:12px 18px;
+  min-height:44px;
+  border:0;
+  border-radius:12px;
+  font-weight:700;
+  font-size:.95rem;
+  cursor:pointer;
+  background:linear-gradient(90deg,var(--acc2),var(--acc));
+  color:#021018;
+}
+
+.b.sec {
+  background:transparent;
+  border:1px solid var(--borda);
+  color:var(--txt);
+}
+
+.b:disabled {
+  opacity:.5;
+  cursor:default;
+}
+
+.acoes {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+
+/* === Cartões de personagem === */
+.grade {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:14px;
+}
+
+.grade .painel {
+  margin:0;
+  display:flex;
+  flex-direction:column;
+}
+
+.grade h3 {
+  font-size:1.05rem;
+}
+
+.grade ul {
+  padding-left:18px;
+  margin:8px 0;
+  color:var(--mudo);
+  font-size:.9rem;
+  flex:1;
+}
+
+.ativo {
+  border-color:var(--ok);
+}
+
+.rank {
+  font-size:3rem;
+  font-weight:800;
+  color:var(--acc2);
+  line-height:1;
+}
+
+.stat {
+  display:grid;
+  grid-template-columns:48px 1fr 64px;
+  gap:10px;
+  align-items:center;
+  margin:8px 0;
+  font-size:.85rem;
+}
+
+/* === Formulários === */
+input,select {
+  width:100%;
+  padding:12px;
+  border-radius:12px;
+  border:1px solid var(--borda);
+  background:var(--bg);
+  color:var(--txt);
+  font-size:1rem;
+  margin:6px 0;
+}
+
+label {
+  font-size:.8rem;
+  color:var(--mudo);
+}
+
+/* === Navegação e avisos === */
+nav {
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:0;
+  display:flex;
+  gap:6px;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+  background:var(--painel);
+  border-top:1px solid var(--borda);
+}
+
+nav button {
+  flex:1;
+  padding:10px 2px;
+  font-size:.74rem;
+  min-height:48px;
+  border:0;
+  border-radius:12px;
+  background:transparent;
+  color:var(--mudo);
+  font-weight:700;
+  cursor:pointer;
+}
+
+nav button[aria-current="page"] {
+  background:var(--glow);
+  color:var(--acc2);
+}
+
+#toast {
+  position:fixed;
+  left:50%;
+  top:calc(14px + env(safe-area-inset-top,0px));
+  transform:translateX(-50%);
+  background:var(--painel);
+  border:1px solid var(--acc2);
+  color:var(--txt);
+  padding:12px 18px;
+  border-radius:12px;
+  z-index:9;
+  max-width:90%;
+  text-align:center;
+}
+
+small.nota {
+  display:block;
+  color:var(--mudo);
+  font-size:.78rem;
+  margin-top:10px;
+}
+
+/* === Treino guiado, calendário e extras === */
+.ov {
+  position:fixed;
+  inset:0;
+  background:var(--bg);
+  z-index:8;
+  overflow:auto;
+  padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(18px + env(safe-area-inset-bottom,0px));
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+.ov .in {
+  max-width:520px;
+  width:100%;
+  text-align:center;
+}
+
+.big {
+  font-size:4.4rem;
+  font-weight:800;
+  color:var(--acc2);
+  line-height:1.1;
+  margin:12px 0;
+}
+
+.cal {
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:6px;
+}
+
+.cal i {
+  aspect-ratio:1;
+  border-radius:8px;
+  background:var(--bg);
+  border:1px solid var(--borda);
+}
+
+.cal i.on {
+  background:var(--ok);
+  border-color:var(--ok);
+}
+
+.cal i.hoje {
+  outline:2px solid var(--acc2);
+}
+
+textarea {
+  width:100%;
+  min-height:80px;
+  padding:10px;
+  border-radius:12px;
+  border:1px solid var(--borda);
+  background:var(--bg);
+  color:var(--txt);
+  font:12px ui-monospace,monospace;
+  margin:6px 0;
+}
+
+.mini {
+  padding:8px 12px;
+  min-height:40px;
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .painel {
+    animation:ent .25s ease;
+  }
+  @keyframes ent {
+    from {
+      opacity:.2;
+      transform:translateY(6px);
+    }
+  }
+}
+
+:focus-visible {
+  outline:2px solid var(--acc2);
+  outline-offset:2px;
+}
+
+/* === Utilitários (substituem estilos soltos no HTML e no JS) === */
+[hidden] {
+  display:none!important;
+}
+
+.cresce {
+  flex:1;
+}
+
+.centro {
+  justify-content:center;
+}
+
+.ctr {
+  text-align:center;
+}
+
+.peq {
+  font-size:.9rem;
+}
+
+.menor {
+  font-size:.85rem;
+}
+
+.micro {
+  font-size:.75rem;
+}
+
+.mt6 {
+  margin-top:6px;
+}
+
+.mt8 {
+  margin-top:8px;
+}
+
+.mt12 {
+  margin-top:12px;
+}
+
+.mt14 {
+  margin-top:14px;
+}
+
+.linha {
+  display:flex;
+  gap:10px;
+}
+
+.status {
+  display:flex;
+  gap:18px;
+  align-items:center;
+}
+
+.bloco {
+  display:block;
+}
+
+.grande {
+  min-height:64px;
+  font-size:1.3rem;
+}
+
+.dica {
+  text-align:left;
+  margin-top:18px;
+}
+
+.pos {
+  width:30px;
+}
+
+.aviso-txt {
+  color:var(--warn);
+}
+
+.ok-txt {
+  color:var(--ok);
+}
+
+.eu {
+  color:var(--acc2);
+}
+
+progress.barra {
+  display:block;
+  width:100%;
+  height:10px;
+  margin:6px 0;
+  border:1px solid var(--borda);
+  border-radius:6px;
+  background:var(--bg);
+  overflow:hidden;
+  appearance:none;
+  -webkit-appearance:none;
+}
+
+progress.barra::-webkit-progress-bar {
+  background:var(--bg);
+}
+
+progress.barra::-webkit-progress-value {
+  background:linear-gradient(90deg,var(--acc2),var(--acc));
+}
+
+progress.barra::-moz-progress-bar {
+  background:linear-gradient(90deg,var(--acc2),var(--acc));
+}
+
+.stat .barra {
+  margin:0;
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><b class="mono">CALILEVEL</b><p class="mudo mono">Treine. Suba de nível. Desperte.</p></div>
+  <noscript><p>O CALILEVEL precisa de JavaScript ativado para funcionar.</p></noscript>
+  <div id="app">
+    <p>Carregando o CALILEVEL…</p>
+    <p>Se esta mensagem não sumir, as pastas <b>css</b> e <b>js</b> não foram enviadas ao GitHub. Envie o conteúdo completo do projeto, com o <b>index.html</b> na raiz.</p>
+  </div>
+</main>
+<div id="ov" class="ov" hidden role="dialog" aria-modal="true" aria-label="Treino guiado"></div>
+<div id="toast" role="status" hidden></div>
+<nav id="nav">
+  <button data-v="quest">Missão</button><button data-v="personagens">Treinos</button><button data-v="amigos">Amigos</button><button data-v="ferramentas">Ferramentas</button><button data-v="perfil">Status</button>
+</nav>
+<script>
+// CALILEVEL — dados do aplicativo (sem lógica). Carregado antes de app.js.
+// Exercício: [nome, unidade ("rep", "s" ou "min"), quantidade no rank máximo, atributo (FOR, VIT, AGI ou CORE)]
+// Os treinos são INSPIRADOS nos personagens e não são oficiais.
+
+// Treinos por personagem
+const CH=[
+ {id:"jinwoo",nome:"Sung Jin-Woo",anime:"Solo Leveling",frase:"A Missão Diária: sem atalhos. (A mesma base do famoso treino do Saitama.)",ex:[["Flexões","rep",100,"FOR"],["Abdominais","rep",100,"CORE"],["Agachamentos","rep",100,"VIT"],["Corrida leve","min",60,"VIT"]]},
+ {id:"rocklee",nome:"Rock Lee",anime:"Naruto",frase:"Quem não tem talento compensa com esforço.",ex:[["Agachamentos com salto","rep",80,"AGI"],["Flexões","rep",80,"FOR"],["Abdominais","rep",80,"CORE"],["Prancha","s",180,"CORE"]]},
+ {id:"goku",nome:"Goku",anime:"Dragon Ball",frase:"Treino pesado e constante para passar do próprio limite.",ex:[["Flexões","rep",120,"FOR"],["Agachamentos","rep",120,"VIT"],["Burpees","rep",60,"AGI"],["Prancha","s",240,"CORE"]]},
+ {id:"baki",nome:"Baki Hanma",anime:"Baki",frase:"Força e controle do corpo inteiro.",ex:[["Flexões diamante","rep",60,"FOR"],["Abdominal bicicleta","rep",100,"CORE"],["Afundos","rep",80,"VIT"],["Hollow body","s",120,"CORE"]]},
+ {id:"deku",nome:"Izuku Midoriya",anime:"My Hero Academia",frase:"Constância todos os dias até o corpo responder.",ex:[["Agachamentos","rep",100,"VIT"],["Abdominais","rep",100,"CORE"],["Flexões","rep",80,"FOR"],["Prancha","s",180,"CORE"]]},
+ {id:"levi",nome:"Levi Ackerman",anime:"Attack on Titan",frase:"Agilidade e precisão em cada movimento.",ex:[["Afundos","rep",100,"VIT"],["Burpees","rep",50,"AGI"],["Mountain climbers","rep",150,"AGI"],["Prancha lateral","s",120,"CORE"]]},
+ {id:"tanjiro",nome:"Tanjiro Kamado",anime:"Demon Slayer",frase:"Resistência e respiração controlada.",ex:[["Agachamentos","rep",150,"VIT"],["Flexões","rep",80,"FOR"],["Prancha","s",300,"CORE"],["Respiração controlada","min",10,"CORE"]]},
+ {id:"guy",nome:"Might Guy",anime:"Naruto",frase:"A juventude se treina com disciplina e energia.",ex:[["Flexões","rep",150,"FOR"],["Agachamentos","rep",150,"VIT"],["Abdominais","rep",150,"CORE"],["Burpees","rep",50,"AGI"]]},
+ {id:"killua",nome:"Killua Zoldyck",anime:"Hunter x Hunter",frase:"Velocidade e reflexo acima de tudo.",ex:[["Burpees","rep",60,"AGI"],["Mountain climbers","rep",150,"AGI"],["Afundos","rep",100,"VIT"],["Agachamentos com salto","rep",80,"AGI"]]},
+ {id:"zoro",nome:"Roronoa Zoro",anime:"One Piece",frase:"Treino pesado, silêncio e foco.",ex:[["Flexões","rep",120,"FOR"],["Abdominais","rep",150,"CORE"],["Agachamentos","rep",150,"VIT"],["Prancha","s",240,"CORE"]]},
+ {id:"luffy",nome:"Monkey D. Luffy",anime:"One Piece",frase:"Energia para treinar e se divertir.",ex:[["Burpees","rep",60,"AGI"],["Flexões","rep",100,"FOR"],["Polichinelos","rep",150,"AGI"],["Agachamentos","rep",120,"VIT"]]},
+ {id:"naruto",nome:"Naruto Uzumaki",anime:"Naruto",frase:"Nunca desista, nem no último treino.",ex:[["Agachamentos com salto","rep",100,"AGI"],["Flexões","rep",100,"FOR"],["Mountain climbers","rep",150,"AGI"],["Abdominais","rep",100,"CORE"]]},
+ {id:"ichigo",nome:"Ichigo Kurosaki",anime:"Bleach",frase:"Força que nasce de proteger quem importa.",ex:[["Flexões","rep",100,"FOR"],["Afundos","rep",100,"VIT"],["Elevação de pernas","rep",80,"CORE"],["Prancha","s",200,"CORE"]]},
+ {id:"yuji",nome:"Yuji Itadori",anime:"Jujutsu Kaisen",frase:"Corpo de atleta, sem atalhos.",ex:[["Flexões","rep",120,"FOR"],["Agachamentos","rep",120,"VIT"],["Abdominais","rep",120,"CORE"],["Corrida leve","min",45,"VIT"]]},
+ {id:"asta",nome:"Asta",anime:"Black Clover",frase:"Sem magia: só esforço.",ex:[["Flexões","rep",150,"FOR"],["Agachamentos","rep",150,"VIT"],["Abdominais","rep",150,"CORE"],["Prancha","s",300,"CORE"]]},
+ {id:"vegeta",nome:"Vegeta",anime:"Dragon Ball",frase:"Orgulho e superação, um treino por vez.",ex:[["Flexões","rep",150,"FOR"],["Agachamentos com salto","rep",100,"AGI"],["Elevação de pernas","rep",100,"CORE"],["Prancha","s",300,"CORE"]]}
+];
+
+// Treinos do criador de personagem (por foco)
+const FOCO={
+ forca:{nome:"Força",ex:[["Flexões","rep",100,"FOR"],["Flexões diamante","rep",50,"FOR"],["Prancha","s",180,"CORE"]]},
+ resistencia:{nome:"Resistência",ex:[["Agachamentos","rep",150,"VIT"],["Polichinelos","rep",150,"AGI"],["Corrida leve","min",45,"VIT"]]},
+ agilidade:{nome:"Agilidade",ex:[["Burpees","rep",60,"AGI"],["Mountain climbers","rep",150,"AGI"],["Afundos","rep",80,"VIT"]]},
+ core:{nome:"Core",ex:[["Abdominais","rep",120,"CORE"],["Elevação de pernas","rep",80,"CORE"],["Prancha","s",240,"CORE"]]}
+};
+
+// Treinos por região do corpo
+const REG={
+ peito:{nome:"Peito e tríceps",ex:[["Flexões","rep",100,"FOR"],["Flexão inclinada","rep",60,"FOR"],["Flexões diamante","rep",50,"FOR"],["Mergulho no banco","rep",60,"FOR"]]},
+ costas:{nome:"Costas e ombros",ex:[["Superman","rep",80,"CORE"],["Bird dog","rep",60,"CORE"],["Flexão pike","rep",40,"FOR"],["Anjos na parede","rep",60,"CORE"]]},
+ pernas:{nome:"Pernas e glúteos",ex:[["Agachamentos","rep",150,"VIT"],["Afundos","rep",100,"VIT"],["Ponte de glúteos","rep",100,"VIT"],["Elevação de panturrilha","rep",150,"VIT"]]},
+ core:{nome:"Abdômen e core",ex:[["Abdominais","rep",120,"CORE"],["Elevação de pernas","rep",80,"CORE"],["Abdominal bicicleta","rep",100,"CORE"],["Prancha","s",240,"CORE"]]},
+ bracos:{nome:"Braços e ombros",ex:[["Flexões diamante","rep",50,"FOR"],["Mergulho no banco","rep",60,"FOR"],["Flexão pike","rep",40,"FOR"],["Toque no ombro","rep",80,"CORE"]]},
+ corpo:{nome:"Corpo inteiro",ex:[["Burpees","rep",50,"AGI"],["Flexões","rep",80,"FOR"],["Agachamentos","rep",100,"VIT"],["Prancha","s",180,"CORE"]]}
+};
+
+// Níveis de dificuldade: [nome, multiplicador da carga]
+const DIF=[["Iniciante",.6],["Normal",1],["Difícil",1.25],["Extremo",1.5]];
+
+// Ranks: [nível mínimo, letra] e títulos
+const RANKS=[[1,"E"],[5,"D"],[10,"C"],[20,"B"],[35,"A"],[50,"S"]];
+const TIT={E:"Despertado",D:"Caçador",C:"Veterano",B:"Elite",A:"Mestre",S:"Monarca"};
+
+// Como fazer cada exercício: [instrução, versão mais fácil]
+const DICA={
+"Flexões":["Mãos na largura dos ombros, corpo em linha reta, desça até o peito quase tocar o chão.","Apoie os joelhos no chão ou use uma parede/bancada."],
+"Flexões diamante":["Mãos juntas sob o peito formando um losango, cotovelos perto do corpo.","Faça a flexão comum ou com joelhos apoiados."],
+"Abdominais":["Joelhos dobrados, suba o tronco sem puxar o pescoço com as mãos.","Cruze os braços no peito e reduza a amplitude."],
+"Abdominal bicicleta":["Alterne cotovelo e joelho opostos, com controle e sem pressa.","Faça mais devagar ou com menos amplitude."],
+"Agachamentos":["Pés na largura dos ombros, quadril para trás, joelhos na direção dos pés.","Agache até onde der, com apoio em uma cadeira atrás."],
+"Agachamentos com salto":["Agache e salte com força, aterrissando suave com os joelhos flexionados.","Faça o agachamento sem salto, ou apenas na ponta dos pés."],
+"Afundos":["Passo à frente, joelho de trás desce quase até o chão, tronco ereto.","Reduza a descida ou segure em um apoio."],
+"Burpees":["Agache, jogue os pés para trás, flexão, volte e salte.","Sem a flexão e sem o salto, em ritmo lento."],
+"Mountain climbers":["Posição de flexão, traga os joelhos ao peito alternadamente.","Apoie as mãos em um banco e vá devagar."],
+"Polichinelos":["Salte abrindo pernas e braços ao mesmo tempo, respirando de forma constante.","Faça sem salto, alternando um lado de cada vez."],
+"Elevação de pernas":["Deitado, lombar no chão, suba as pernas até 90° e desça com controle.","Dobre os joelhos."],
+"Prancha":["Antebraços no chão, corpo em linha reta, abdômen e glúteos contraídos.","Apoie os joelhos e faça blocos curtos."],
+"Prancha lateral":["Apoie um antebraço, quadril alto e alinhado, troque de lado na metade.","Apoie o joelho de baixo."],
+"Hollow body":["Deitado, lombar colada no chão, braços e pernas estendidos e elevados.","Dobre os joelhos e mantenha os braços ao lado do corpo."],
+"Corrida leve":["Ritmo em que você consegue conversar, com hidratação.","Alterne caminhada e corrida."],
+"Respiração controlada":["Inspire pelo nariz por 4 s e solte devagar pela boca por 6 s.","Reduza o tempo e respire do seu jeito."],
+"Flexão inclinada":["Mãos em uma superfície firme (banco, mesa), corpo em linha reta, peito vai até a superfície.","Use uma superfície mais alta, como a parede."],
+"Mergulho no banco":["Mãos em um banco firme atrás de você, desça dobrando os cotovelos até cerca de 90°.","Dobre os joelhos e reduza a descida."],
+"Superman":["Deitado de bruços, eleve braços e pernas juntos olhando para o chão e segure 1 s.","Eleve só os braços ou só as pernas."],
+"Bird dog":["De quatro, estenda braço e perna opostos mantendo o tronco parado.","Estenda só a perna, sem tirar a mão do chão."],
+"Flexão pike":["Quadril alto em V invertido, desça a cabeça entre as mãos e empurre.","Mãos em superfície elevada ou menos amplitude."],
+"Anjos na parede":["Costas e braços colados na parede, deslize os braços para cima e para baixo.","Afaste um pouco as costas e faça menos amplitude."],
+"Ponte de glúteos":["Deitado, pés no chão, suba o quadril contraindo os glúteos sem arquear a lombar.","Suba menos e segure 1 s no topo."],
+"Elevação de panturrilha":["Em pé, suba na ponta dos pés devagar e desça com controle.","Apoie as mãos na parede e reduza as repetições."],
+"Toque no ombro":["Na prancha alta, toque o ombro oposto alternando, sem girar o quadril.","Afaste mais os pés ou apoie os joelhos."]};
+
+// Conquistas: [nome, descrição, condição]
+const CQ=[["Despertar","Conclua a primeira missão",s=>s.total>=1],["Constância","Sequência de 3 dias",s=>s.best>=3],["Semana de ferro","Sequência de 7 dias",s=>s.best>=7],["Rank D","Chegue ao nível 5",s=>s.level>=5],["Rank C","Chegue ao nível 10",s=>s.level>=10],["Mil repetições","Some 1000 repetições",s=>Object.values(s.stats).reduce((a,b)=>a+b,0)>=1000],["Multiverso","Treine com 3 personagens diferentes",s=>Object.keys(s.chars||{}).length>=3],["Disciplina","Conclua 30 missões",s=>s.total>=30]];
+</script>
+<script>
+// CALILEVEL — lógica do aplicativo. Os dados ficam em dados.js (carregado antes).
+// Estado salvo em localStorage na chave "calilevel.v1".
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ymd=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const dias=(a,b)=>Math.round((new Date(b+"T00:00")-new Date(a+"T00:00"))/864e5);
+const KEY="calilevel.v1";
+const dif=c=>Math.max(1,Math.min(5,Math.round(c.ex.reduce((a,e)=>a+(e[1]==="rep"?e[2]:e[1]==="s"?e[2]/3:e[2]*2),0)/110)));
+const est=n=>"★".repeat(n)+"☆".repeat(5-n);
+const rank=l=>RANKS.filter(r=>l>=r[0]).pop()[1];
+const need=l=>250+25*l;
+const novo=()=>({v:1,nome:"Caçador",level:1,xp:0,streak:0,best:0,total:0,last:"",rest:"",concl:"",pend:false,inten:1,plan:{id:"jinwoo"},done:{},doneDate:"",stats:{FOR:0,VIT:0,AGI:0,CORE:0},hist:{},chars:{},som:true,amigos:[]});
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return Object.assign(novo(),s)}catch(e){}return novo()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let S=load(),conf=false,tt,inst=null;
+function T(m){const t=document.getElementById("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500)}
+function planoAtual(){const p=S.plan;if(p.id==="reg"&&REG[p.reg])return{nome:REG[p.reg].nome,anime:"Treino por região do corpo",ex:REG[p.reg].ex};if(p.id==="custom"&&FOCO[p.foco])return{nome:p.nome,anime:p.anime,ex:FOCO[p.foco].ex};return CH.find(c=>c.id===p.id)||CH[0]}
+const fator=()=>Math.min(1,.15+.017*S.level)*S.inten;
+function qtd(e){const p=e[1]==="s"?15:5;return Math.max(p,Math.round(e[2]*fator()/p)*p)}
+function rot(e){const v=qtd(e);return e[1]==="rep"?`<b>${v}×</b> ${esc(e[0])}`:`${esc(e[0])} — <b>${v} ${e[1]==="s"?"s":"min"}</b>`}
+const pen=()=>Math.max(5,Math.round(40*fator()/5)*5);
+function ganhaXp(n){S.xp+=n;let up=0;while(S.xp>=need(S.level)){S.xp-=need(S.level);S.level++;up++}if(up)T("Nível "+S.level+" · Rank "+rank(S.level)+". Seus treinos ficam um pouco mais exigentes.")}
+function virada(){const h=ymd();if(S.doneDate!==h){S.done={};S.doneDate=h}if(S.last&&S.streak>0&&dias(S.last,h)>1){S.streak=0;S.pend=true}save()}
+function marca(i){if(S.concl===ymd())return;S.done[i]=!S.done[i];save();R()}
+function concluir(){const p=planoAtual();if(S.concl===ymd()||!p.ex.every((e,i)=>S.done[i]))return;
+ p.ex.forEach(e=>{S.stats[e[3]]+=qtd(e)});S.total++;S.streak++;S.best=Math.max(S.best,S.streak);S.last=S.concl=ymd();S.hist[S.concl]={xp:100};if(S.plan.id!=="reg")S.chars[S.plan.id==="custom"?"c:"+S.plan.nome:S.plan.id]=1;
+ const l=S.level;ganhaXp(100);if(S.level===l)T("Missão concluída. +100 XP");save();R()}
+function descansar(){const h=ymd();if(S.concl===h||dias(S.rest||"2000-01-01",h)<7)return;S.rest=S.last=h;save();R()}
+function penal(f){S.pend=false;if(f){ganhaXp(25);if(!document.getElementById("toast").textContent.startsWith("Nível"))T("Penalidade cumprida. +25 XP")}save();R()}
+function escolher(id){S.plan={id};S.done={};save();location.hash="#quest";R()}
+function criar(){const n=document.getElementById("cn").value.trim().slice(0,40),a=document.getElementById("ca").value.trim().slice(0,40)||"Anime favorito",f=document.getElementById("cf").value;
+ if(!n||!FOCO[f]){T("Digite o nome do personagem.");return}S.plan={id:"custom",nome:n,anime:a,foco:f};S.done={};save();location.hash="#quest";R()}
+function nome(v){S.nome=v.trim().slice(0,20)||"Caçador";save()}
+function inten(x){S.inten=x;save();R()}
+function instalar(){if(!inst)return;inst.prompt();inst=null;R()}
+function apagar(){if(!conf){conf=true;R();return}try{localStorage.removeItem(KEY)}catch(e){}S=novo();conf=false;virada();location.hash="#quest";R()}
+
+let Q="",F=null;
+const mmss=n=>Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
+const bgset=t=>{const e=document.getElementById("bg");if(e)e.textContent=t};
+function aviso(){if(!S.som)return;try{navigator.vibrate&&navigator.vibrate(180);const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.frequency.value=880;o.connect(a.destination);o.start();o.stop(a.currentTime+.18)}catch(e){}}
+const rs=()=>Math.floor(F.v/F.sets)+(F.set<F.v%F.sets?1:0);
+function foco(i){if(S.concl===ymd())return;const e=planoAtual().ex[i],v=qtd(e),tm=e[1]!=="rep";
+ F={i,e,v,tm,sets:tm?1:v>=60?5:v>=30?4:v>=12?3:2,set:0,fase:"trab",t:tm?(e[1]==="min"?v*60:v):0,run:false};RF()}
+function RF(){const o=document.getElementById("ov");if(!F){o.hidden=true;o.innerHTML="";return}
+ const d=DICA[F.e[0]]||["Mantenha a postura e respire com calma.","Reduza a amplitude ou o ritmo."];
+ let h=`<div class="in"><p class="mono mudo">${esc(F.e[0])}</p>`;
+ if(F.fase==="desc")h+=`<h2 class="mono aviso-txt">Descanso</h2><div class="big" id="bg">${F.t}s</div><p class="mudo">Próxima: série ${F.set+1} de ${F.sets}</p><div class="acoes centro"><button class="b" onclick="pular()">Pular descanso</button></div>`;
+ else if(F.tm)h+=`<div class="big" id="bg">${mmss(F.t)}</div><div class="acoes centro"><button class="b" onclick="alt()">${F.run?"Pausar":"Iniciar"}</button></div>`;
+ else h+=`<p class="mudo">Série ${F.set+1} de ${F.sets}</p><div class="big" id="bg">${rs()}×</div><div class="acoes centro"><button class="b" onclick="serie()">Concluí a série</button></div>`;
+ o.innerHTML=h+`<div class="painel dica"><h2 class="mono">Como fazer</h2><p class="peq">${esc(d[0])}</p><p class="mudo menor mt6"><b>Versão mais fácil:</b> ${esc(d[1])}</p></div><div class="acoes centro"><button class="b sec" onclick="fechaF()">Voltar</button></div></div>`;
+ o.hidden=false}
+function tick(){tickT();if(!F)return;
+ if(F.fase==="desc"){F.t--;if(F.t<=0){F.fase="trab";aviso();RF()}else bgset(F.t+"s")}
+ else if(F.tm&&F.run){F.t--;if(F.t<=0){F.run=false;aviso();feitoF()}else bgset(mmss(F.t))}}
+function serie(){if(F.set+1>=F.sets){feitoF();return}F.set++;F.fase="desc";F.t=45;RF()}
+function alt(){F.run=!F.run;RF()}
+function pular(){F.fase="trab";RF()}
+function fechaF(){F=null;RF()}
+function feitoF(){S.done[F.i]=true;save();F=null;RF();R();T("Exercício concluído.")}
+function busca(v){Q=v;R();const e=document.getElementById("bq");if(e){e.focus();e.setSelectionRange(v.length,v.length)}}
+function som(){S.som=!S.som;save();R()}
+function exp(){const t=document.getElementById("bk");t.value=btoa(unescape(encodeURIComponent(JSON.stringify(S))));t.select();T("Código gerado. Copie e guarde em local seguro.")}
+function imp(){try{const j=JSON.parse(decodeURIComponent(escape(atob(document.getElementById("bk").value.trim()))));
+ if(!j||j.v!==1||["level","xp","streak","best","total"].some(k=>typeof j[k]!=="number"))throw 0;
+ S=Object.assign(novo(),j);S.level=Math.max(1,Math.min(99,Math.floor(S.level)));save();virada();T("Progresso restaurado.");R()}catch(e){T("Código inválido. Nada foi alterado.")}}
+function calHtml(){let c="";for(let k=27;k>=0;k--){const d=ymd(new Date(Date.now()-k*864e5));c+=`<i class="${S.hist[d]?"on":""}${k===0?" hoje":""}" title="${d}"></i>`}return`<div class="painel"><h2 class="mono">Últimos 28 dias</h2><div class="cal" role="img" aria-label="Dias com missão concluída nos últimos 28 dias">${c}</div></div>`}
+function cqHtml(){return`<div class="painel"><h2 class="mono">Conquistas</h2>${CQ.map(q=>{const g=q[2](S);return`<div class="lin"><span class="${g?"ok-txt":"mudo"}">${g?"✓":"○"} <b>${q[0]}</b> — ${q[1]}</span></div>`}).join("")}</div>`}
+
+const difNome=()=>(DIF.find(d=>d[1]===S.inten)||["Personalizada"])[0];
+const difBtns=()=>`<div class="acoes">${DIF.map(x=>`<button class="b mini${S.inten===x[1]?"":" sec"}" onclick="inten(${x[1]})">${x[0]}</button>`).join("")}</div>${S.inten>=1.5?'<small class="nota">Extremo é só para quem já treina com regularidade. Se sentir dor, volte para Normal.</small>':""}`;
+const regHtml=()=>`<div class="painel"><h2 class="mono">Treino por região do corpo</h2><p class="mudo peq">Foque em uma parte do corpo hoje.</p><div class="acoes">${Object.keys(REG).map(k=>`<button class="b mini${S.plan.id==="reg"&&S.plan.reg===k?"":" sec"}" onclick="regiao('${k}')">${REG[k].nome}</button>`).join("")}</div></div>`;
+function regiao(k){if(!REG[k])return;S.plan={id:"reg",reg:k};S.done={};save();location.hash="#quest";R()}
+const setT=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
+const TL={tmp:{t:0,run:false},it:{run:false,fase:"trab",r:1,t:0,tr:20,de:10,n:8},cnt:0};
+const num=(id,d,mn,mx)=>{const e=document.getElementById(id),v=e?parseInt(e.value,10):NaN;return isNaN(v)?d:Math.max(mn,Math.min(mx,v))};
+function tickT(){const a=TL.tmp;if(a.run){a.t--;if(a.t<=0){a.run=false;a.t=0;aviso();setT("tmb","Iniciar")}setT("tmv",mmss(a.t))}
+ const b=TL.it;if(b.run){b.t--;if(b.t<=0){if(b.fase==="trab"){if(b.r>=b.n){b.run=false;b.t=0;aviso();setT("itb","Iniciar");setT("itv","0");setT("iti","Concluído!");return}b.fase="desc";b.t=b.de}else{b.fase="trab";b.r++;b.t=b.tr}aviso()}
+ setT("itv",String(b.t));setT("iti",(b.fase==="trab"?"TRABALHO":"DESCANSO")+" · rodada "+b.r+"/"+b.n)}}
+function tmGo(){const a=TL.tmp;if(!a.run&&a.t<=0){a.t=num("tm",1,0,99)*60+num("ts",0,0,59);if(a.t<=0)return}a.run=!a.run;setT("tmb",a.run?"Pausar":"Iniciar");setT("tmv",mmss(a.t))}
+function tmZ(){TL.tmp.run=false;TL.tmp.t=0;setT("tmb","Iniciar");setT("tmv","0:00")}
+function itGo(){const b=TL.it;if(!b.run&&b.t<=0){b.tr=num("itr",20,5,300);b.de=num("ide",10,0,300);b.n=num("inn",8,1,30);b.fase="trab";b.r=1;b.t=b.tr}b.run=!b.run;setT("itb",b.run?"Pausar":"Iniciar");setT("itv",String(b.t));setT("iti",(b.fase==="trab"?"TRABALHO":"DESCANSO")+" · rodada "+b.r+"/"+b.n)}
+function itZ(){const b=TL.it;b.run=false;b.t=0;setT("itb","Iniciar");setT("itv","0");setT("iti","Pronto para começar")}
+function cnt(x){TL.cnt=x?TL.cnt+1:0;setT("cnt2",TL.cnt);if(x&&S.som)try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}}
+function vTools(){const a=TL.tmp,b=TL.it;return`<div class="painel"><h2 class="mono">Temporizador</h2><div class="linha"><div class="cresce"><label for="tm">Minutos</label><input id="tm" type="number" min="0" max="99" value="1" inputmode="numeric"></div><div class="cresce"><label for="ts">Segundos</label><input id="ts" type="number" min="0" max="59" value="0" inputmode="numeric"></div></div><div class="big ctr" id="tmv">${mmss(a.t)}</div><div class="acoes"><button class="b" id="tmb" onclick="tmGo()">${a.run?"Pausar":"Iniciar"}</button><button class="b sec" onclick="tmZ()">Zerar</button></div></div>
+<div class="painel"><h2 class="mono">Intervalos (Tabata)</h2><div class="linha"><div class="cresce"><label for="itr">Trabalho (s)</label><input id="itr" type="number" value="20" inputmode="numeric"></div><div class="cresce"><label for="ide">Descanso (s)</label><input id="ide" type="number" value="10" inputmode="numeric"></div><div class="cresce"><label for="inn">Rodadas</label><input id="inn" type="number" value="8" inputmode="numeric"></div></div><p class="mudo mono ctr mt8" id="iti">${b.t>0?(b.fase==="trab"?"TRABALHO":"DESCANSO")+" · rodada "+b.r+"/"+b.n:"Pronto para começar"}</p><div class="big ctr" id="itv">${b.t}</div><div class="acoes"><button class="b" id="itb" onclick="itGo()">${b.run?"Pausar":"Iniciar"}</button><button class="b sec" onclick="itZ()">Zerar</button></div></div>
+<div class="painel"><h2 class="mono">Contador de repetições</h2><div class="big ctr" id="cnt2">${TL.cnt}</div><div class="acoes"><button class="b cresce grande" onclick="cnt(1)">+1</button><button class="b sec" onclick="cnt(0)">Zerar</button></div></div>`}
+function cartao(){const t=document.getElementById("mc");t.value="CL1:"+btoa(unescape(encodeURIComponent(JSON.stringify({n:S.nome,l:S.level,s:S.streak,t:S.total,d:Date.now()}))));t.select();T("Cartão gerado. Copie e envie ao seu amigo.")}
+function addAmigo(){try{const c=document.getElementById("ac").value.trim();if(c.slice(0,4)!=="CL1:")throw 0;const j=JSON.parse(decodeURIComponent(escape(atob(c.slice(4)))));
+ const L=(x,m)=>typeof x==="number"&&isFinite(x)&&x>=0&&x<=m;
+ if(typeof j.n!=="string"||!j.n.trim()||!L(j.l,99)||j.l<1||!L(j.s,9999)||!L(j.t,99999)||!L(j.d,9e12))throw 0;
+ const a={n:j.n.trim().slice(0,20),l:Math.floor(j.l),s:Math.floor(j.s),t:Math.floor(j.t),d:j.d},A=S.amigos=S.amigos||[],k=A.findIndex(x=>x.n===a.n);
+ if(k>=0)A[k]=a;else{if(A.length>=50){T("Limite de 50 amigos.");return}A.push(a)}save();T("Amigo adicionado.");R()}catch(e){T("Cartão inválido.")}}
+function remAmigo(i){if(S.amigos&&S.amigos[i]){S.amigos.splice(i,1);save();R()}}
+function vAmigos(){
+ const L=[{n:S.nome,l:S.level,s:S.streak,t:S.total,me:1}].concat((S.amigos||[]).map((a,i)=>({n:String(a.n||"?").slice(0,20),l:Number(a.l)||1,s:Number(a.s)||0,t:Number(a.t)||0,d:Number(a.d)||0,i})));
+ L.sort((a,b)=>b.l-a.l||b.t-a.t||b.s-a.s);
+ return`<div class="painel"><h2 class="mono">Ranking com amigos</h2>${L.map((a,k)=>`<div class="lin${a.me?" eu":""}"><b class="mono pos">${k+1}º</b><span>${esc(a.n)}${a.me?" (você)":""}<br><small class="mudo">Rank ${rank(a.l)} · Nível ${a.l} · Sequência ${a.s} · ${a.t} missões${a.d?" · cartão de "+new Date(a.d).toLocaleDateString("pt-BR"):""}</small></span>${a.me?"":`<button class="b sec mini" onclick="remAmigo(${a.i})" aria-label="Remover ${esc(a.n)}">✕</button>`}</div>`).join("")}</div>
+<div class="painel"><h2 class="mono">Seu cartão de caçador</h2><p class="mudo peq">Gere o código e envie por mensagem para um amigo.</p><textarea id="mc" readonly></textarea><div class="acoes"><button class="b" onclick="cartao()">Gerar meu cartão</button></div></div>
+<div class="painel"><h2 class="mono">Adicionar amigo</h2><label for="ac">Cole o cartão do seu amigo</label><textarea id="ac"></textarea><div class="acoes"><button class="b" onclick="addAmigo()">Adicionar</button></div><small class="nota">Não é online: o ranking usa os cartões que você colou, do dia em que foram gerados. Peça um cartão novo para atualizar. Quem gera o cartão pode alterar os números, então use com amigos de confiança.</small></div>`}
+
+function vQuest(){
+ const p=planoAtual(),h=ymd(),feito=S.concl===h;
+ let o=`<div class="painel"><h2 class="mono">[ Sistema ]</h2><p>Caçador <b>${esc(S.nome)}</b>, a Missão Diária chegou.</p><p class="mudo">Treino de <b>${esc(p.nome)}</b> · ${esc(p.anime)} · Nível ${S.level} (Rank ${rank(S.level)}) · Sequência: ${S.streak} · Dificuldade: ${difNome()}</p></div>`;
+ if(S.pend)o+=`<div class="painel aviso"><h2 class="mono">Missão de penalidade</h2><p>A sequência foi quebrada. Penalidade leve e opcional: <b>${pen()} burpees</b> (ou ${pen()*2} agachamentos).</p><div class="acoes"><button class="b" onclick="penal(1)">Cumprir (+25 XP)</button><button class="b sec" onclick="penal(0)">Ignorar</button></div></div>`;
+ if(S.rest===h)return o+`<div class="painel"><h2 class="mono">Descanso</h2><p>Hoje é dia de descanso. Sequência mantida em <b>${S.streak}</b>.</p></div>`;
+ o+=`<div class="painel"><h2 class="mono">Missão diária</h2>`;
+ p.ex.forEach((e,i)=>{const on=feito||S.done[i];o+=`<div class="lin${on?" ok":""}"><button class="chk${on?" on":""}" ${feito?"disabled":""} onclick="marca(${i})" aria-label="Marcar ${esc(e[0])}">${on?"✓":""}</button><span>${rot(e)}</span><button class="b sec mini" ${on?"disabled":""} onclick="foco(${i})" aria-label="Iniciar ${esc(e[0])} com cronômetro">▶</button><small class="mudo mono">${e[3]}</small></div>`});
+ if(feito)o+=`<p class="mt12"><b>Missão concluída.</b> Volte amanhã para manter a sequência.</p>`;
+ else{const ok=p.ex.every((e,i)=>S.done[i]);o+=`<div class="acoes"><button class="b" ${ok?"":"disabled"} onclick="concluir()">Concluir missão (+100 XP)</button>${dias(S.rest||"2000-01-01",h)>=7?'<button class="b sec" onclick="descansar()">Hoje é descanso</button>':""}</div>`}
+ return o+`<label class="bloco mt14">Dificuldade do treino</label>${difBtns()}<small class="nota">O app confia na sua palavra: o ganho real só vem de treinar de verdade. Pare se sentir dor e use o descanso quando precisar.</small></div>`}
+
+function vPerso(){
+ let o=regHtml()+`<div class="painel"><label for="bq">Buscar personagem ou anime</label><input id="bq" value="${esc(Q)}" oninput="busca(this.value)" placeholder="Ex.: Naruto"></div><div class="grade">`;
+ CH.filter(c=>(c.nome+" "+c.anime).toLowerCase().includes(Q.toLowerCase())).forEach(c=>{const at=S.plan.id===c.id;o+=`<div class="painel${at?" ativo":""}"><h3>${esc(c.nome)}</h3><p class="mudo mono micro">${esc(c.anime)} · <span class="aviso-txt">${est(dif(c))}</span></p><p class="peq mt6">${esc(c.frase)}</p><ul>${c.ex.map(e=>`<li>${rot(e)}</li>`).join("")}</ul><button class="b${at?" sec":""}" ${at?"disabled":""} onclick="escolher('${c.id}')">${at?"Treino ativo":"Treinar como "+esc(c.nome.split(" ")[0])}</button></div>`});
+ return o+`</div><div class="painel mt14"><h2 class="mono">Qualquer personagem, de qualquer anime</h2><p class="mudo peq">O app não conhece todos os personagens: você escolhe o nome e o foco do treino, e ele monta a missão.</p><label for="cn">Personagem</label><input id="cn" maxlength="40" placeholder="Ex.: Killua Zoldyck"><label for="ca">Anime</label><input id="ca" maxlength="40" placeholder="Ex.: Hunter x Hunter"><label for="cf">Foco do treino</label><select id="cf">${Object.keys(FOCO).map(k=>`<option value="${k}">${FOCO[k].nome}</option>`).join("")}</select><div class="acoes"><button class="b" onclick="criar()">Criar treino</button></div></div><small class="nota">Projeto de fã, sem vínculo com os criadores das obras. Os treinos são inspirados nos personagens, não oficiais.</small>`}
+
+function vPerfil(){
+ const pc=Math.round(100*S.xp/need(S.level)),mx=Math.max(1,...Object.values(S.stats)),NM={FOR:"Força",VIT:"Vitalidade",AGI:"Agilidade",CORE:"Core"};
+ let o=`<div class="painel"><h2 class="mono">Status do caçador</h2><div class="status"><div class="rank mono">${rank(S.level)}</div><div class="cresce"><b>Nível ${S.level} · ${TIT[rank(S.level)]}</b><progress class="barra" value="${pc}" max="100" aria-label="XP do nível"></progress><span class="mudo menor">${S.xp} / ${need(S.level)} XP</span></div></div><p class="mudo mt12 peq">Sequência: ${S.streak} · Melhor: ${S.best} · Missões concluídas: ${S.total}</p></div>`;
+ o+=calHtml()+cqHtml();o+=`<div class="painel"><h2 class="mono">Atributos (repetições concluídas)</h2>${Object.keys(NM).map(k=>`<div class="stat"><span class="mono">${k}</span><progress class="barra" value="${S.stats[k]}" max="${mx}" aria-label="${NM[k]}"></progress><span class="mudo">${S.stats[k]}</span></div>`).join("")}</div>`;
+ o+=`<div class="painel"><h2 class="mono">Ajustes</h2><label for="nm">Seu nome de caçador</label><input id="nm" maxlength="20" value="${esc(S.nome)}" onchange="nome(this.value)"><label>Dificuldade do treino</label>${difBtns()}${inst?'<div class="acoes"><button class="b" onclick="instalar()">Instalar app</button></div>':""}<div class="acoes"><button class="b sec" onclick="som()">Som e vibração: ${S.som?"ligado":"desligado"}</button></div><label for="bk">Backup do progresso</label><textarea id="bk" placeholder="Cole aqui um código de backup para restaurar"></textarea><div class="acoes"><button class="b sec" onclick="exp()">Gerar código</button><button class="b sec" onclick="imp()">Restaurar</button></div><div class="acoes"><button class="b sec" onclick="apagar()">${conf?"Clique de novo para apagar tudo":"Apagar meu progresso"}</button></div><small class="nota">Para instalar: no Android use o menu do Chrome → Instalar app; no iPhone use Safari → Compartilhar → Adicionar à Tela de Início. O progresso fica salvo só neste aparelho. Trocar de aparelho ou limpar os dados do navegador apaga tudo.</small></div>`;
+ return o}
+
+function R(){
+ let v=(location.hash||"#quest").slice(1);if(!["quest","personagens","amigos","ferramentas","perfil"].includes(v))v="quest";
+ if(v!=="perfil")conf=false;
+ document.getElementById("app").innerHTML=v==="quest"?vQuest():v==="personagens"?vPerso():v==="amigos"?vAmigos():v==="ferramentas"?vTools():vPerfil();
+ document.querySelectorAll("#nav button").forEach(b=>b.getAttribute("data-v")===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+}
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{location.hash="#"+b.getAttribute("data-v");R();scrollTo(0,0)});
+addEventListener("hashchange",R);
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();inst=e;R()});
+addEventListener("appinstalled",()=>{inst=null;T("App instalado.");R()});
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+setInterval(tick,1000);virada();R();
+</script>
+</body>
+</html>
